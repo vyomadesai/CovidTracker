@@ -1,46 +1,34 @@
-# Getting Started with Create React App
+# COVID Tracxker · 2.0
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A redesigned React dashboard for exploring reported COVID-19 statistics. The original React 18, TypeScript, Create React App, Chart.js and Leaflet architecture is retained.
 
-## Available Scripts
+## Run locally
 
-In the project directory, you can run:
+```bash
+npm ci
+npm start
+```
 
-### `npm start`
+Open http://localhost:3000. For a production bundle, run `npm run build`. Node.js 18 or 20 LTS is recommended for the existing Create React App toolchain.
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+## Features
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- Responsive dashboard with light and dark themes (saved locally).
+- Worldwide and country-specific totals and daily reported figures.
+- Select cases, recoveries or deaths to update the geographic map and historical chart.
+- Daily historical changes for 30, 90 or 120 reported days, where available.
+- Searchable, sortable, paginated country table with flags and country selection.
+- Data refresh, loading, missing-data and error states.
 
-### `npm test`
+## Data
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+The existing disease.sh COVID-19 API supplies figures. This is reported historical data and may be stale, incomplete or unavailable; it is not a real-time surveillance feed. No sample statistics are silently substituted. The update date reflects the API's timestamp. Daily chart values are differences in cumulative totals; negative corrections are preserved. Historical recoveries may not be available. Map tiles are supplied by CARTO and OpenStreetMap. Internet access is required for the API, flags and map tiles.
 
-### `npm run build`
+## Structure
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
-
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
-
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
-
-### `npm run eject`
-
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
-
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
-
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
-
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
-
-## Learn More
-
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
-
-To learn React, check out the [React documentation](https://reactjs.org/).
+- `src/App.tsx`: dashboard and region/API state
+- `src/components/InfoBox.jsx`: metric cards
+- `src/components/Map.jsx`: interactive map
+- `src/components/LineGraph.jsx`: historical chart
+- `src/components/Table.jsx`: country directory
+- `src/index.css`, `src/App.css`, and component CSS: responsive visual system

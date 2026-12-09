@@ -1,79 +1,12 @@
-import * as React from 'react';
-import "./Table.css";
-import numeral from "numeral";
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
-import TablePagination from '@mui/material/TablePagination';
-
-function TableS({ countries }) {
-  const [page, setPage] = React.useState(0);
-  const [rowsPerPage, setRowsPerPage] = React.useState(10);
-
-  const handleChangePage = (event: unknown, newPage: number) => {
-    setPage(newPage);
-  };
-
-  const handleChangeRowsPerPage = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setRowsPerPage(+event.target.value);
-    setPage(0);
-  };
-
-  return (
-    <div className="table">
-      <TableContainer>
-        <Table stickyHeader aria-label="sticky table">
-        <TableHead>
-        <TableRow>
-            <TableCell align="center">COUNTRIES</TableCell>
-            <TableCell align="right">POPULATION</TableCell>
-            <TableCell align="right">TOTAL NO OF CASES</TableCell>
-            <TableCell align="right">ACTIVE CASES</TableCell>
-            <TableCell align="right">RECOVERED CASES</TableCell>
-            <TableCell align="right">DEATH CASES</TableCell>
-          </TableRow>
-        </TableHead>
-          <TableBody>
-          {countries.slice(page * rowsPerPage, page * rowsPerPage + rowsPerPage).map((country, i) => (
-            <TableRow hover role="checkbox" tabIndex={-1} key={i}>
-              <TableCell align="center">
-              {country.country}
-              </TableCell>
-              <TableCell align="right">
-              {numeral(country.population).format("0,0")}
-              </TableCell>
-              <TableCell align="right">
-              {numeral(country.cases).format("0,0")}
-              </TableCell>
-              <TableCell align="right">
-              {numeral(country.active).format("0,0")}
-              </TableCell>
-              <TableCell align="right">
-              {numeral(country.recovered).format("0,0")}
-              </TableCell>
-              <TableCell align="right">
-              {numeral(country.deaths).format("0,0")}
-              </TableCell>
-            </TableRow>
-             ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-      <TablePagination
-        rowsPerPageOptions={[10, 25, 100]}
-        component="div"
-        count={countries.length}
-        rowsPerPage={rowsPerPage}
-        page={page}
-        onPageChange={handleChangePage}
-        onRowsPerPageChange={handleChangeRowsPerPage}
-      />
-    </div>
-  );
+import React, {useMemo,useState} from 'react';
+import Icon from '../icons';
+import './Table.css';
+const columns=[['country','Country'],['population','Population'],['cases','Total cases'],['active','Active cases'],['recovered','Recovered'],['deaths','Deaths']];
+const fmt=n=>typeof n==='number'&&Number.isFinite(n)?n.toLocaleString('en-US'):'—';
+export default function TableS({countries,onSelect,loading,error}){
+  const [query,setQuery]=useState('');const [page,setPage]=useState(0);const [size,setSize]=useState(10);const [sort,setSort]=useState({key:'cases',desc:true});
+  const filtered=useMemo(()=>countries.filter(c=>c.country.toLowerCase().includes(query.trim().toLowerCase())).sort((a,b)=>{const x=a[sort.key],y=b[sort.key];if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;const delta=typeof x==='string'?x.localeCompare(y):x-y;return sort.desc?-delta:delta;}),[countries,query,sort]);
+  const last=Math.max(0,Math.ceil(filtered.length/size)-1), current=Math.min(page,last);
+  const rows=filtered.slice(current*size,(current+1)*size);
+  return <div className="country-table"><div className="table-tools"><label className="search-box"><Icon name="search" size={18}/><input aria-label="Search countries" placeholder="Search countries…" value={query} onChange={e=>{setQuery(e.target.value);setPage(0);}}/></label><span>{filtered.length} results</span></div><div className="table-scroll"><table><thead><tr>{columns.map(([key,label])=><th key={key} scope="col" aria-sort={sort.key===key?(sort.desc?'descending':'ascending'):'none'}><button onClick={()=>{setSort(s=>({key,desc:s.key===key?!s.desc:key!=='country'}));setPage(0);}}>{label}<span className="sort-arrow">{sort.key===key?(sort.desc?'↓':'↑'):'↕'}</span></button></th>)}</tr></thead><tbody>{rows.map(c=><tr key={c.country}><td><button className="country-name" disabled={!c.countryInfo?.iso2} onClick={()=>{onSelect(c.countryInfo.iso2);document.getElementById('overview')?.scrollIntoView({behavior:'smooth'});}}>{c.countryInfo?.flag?<img src={c.countryInfo.flag} alt="" loading="lazy"/>:<span className="flag-placeholder"/>}<span>{c.country}</span></button></td>{columns.slice(1).map(([key])=><td key={key} className={key==='cases'||key==='recovered'||key==='deaths'?`cell-${key}`:''}>{fmt(c[key])}</td>)}</tr>)}{!rows.length&&<tr><td colSpan={6} className="table-empty">{loading?'Loading country reports…':error?'Country data unavailable.':query?'No countries match your search.':'No country reports available.'}</td></tr>}</tbody></table></div><div className="pagination"><span>{filtered.length?`${current*size+1}–${Math.min((current+1)*size,filtered.length)} of ${filtered.length}`:'0 results'}</span><div className="page-controls"><label>Rows <select value={size} onChange={e=>{setSize(Number(e.target.value));setPage(0);}}>{[10,25,100].map(n=><option key={n}>{n}</option>)}</select></label><button className="icon-button" aria-label="Previous page" disabled={current===0} onClick={()=>setPage(current-1)}><Icon name="left" size={17}/></button><span>{current+1} / {last+1}</span><button className="icon-button" aria-label="Next page" disabled={current===last} onClick={()=>setPage(current+1)}><Icon name="right" size={17}/></button></div></div></div>;
 }
-
-export default TableS;
